@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Крипто-калькуляторы</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Onest";font-weight:400;font-display:swap;src:url(onest-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-weight:500;font-display:swap;src:url(onest-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-weight:700;font-display:swap;src:url(onest-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-weight:400;font-display:swap;src:url(onest-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Onest";font-weight:500;font-display:swap;src:url(onest-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Onest";font-weight:700;font-display:swap;src:url(onest-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#14202b; --muted:#5b6b7a; --line:#cfd8e0;
+  --accent:#0b6e6e; --pos:#0a7a43; --neg:#b3261e;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171e; --surface:#17222b; --ink:#e8eef3; --muted:#9aabb9; --line:#2b3a46;
+    --accent:#4fd1c5; --pos:#4ade80; --neg:#ff8a80; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.4}
+main{max-width:34rem;margin:0 auto;padding:1.5rem 1rem calc(5.5rem + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.5rem;margin:0 0 1.25rem;font-weight:700;letter-spacing:-.01em}
+.app[hidden]{display:none}
+
+/* нижние вкладки */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;font-weight:500;padding:.95rem .5rem;cursor:pointer;border-top:3px solid transparent;margin-top:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-top-color:var(--accent);font-weight:700}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+
+/* ===== Калькулятор крипты ===== */
+#crypto .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+#crypto .field{display:block;margin-bottom:1rem}
+#crypto .field span{display:block;font-size:.9rem;color:var(--muted);margin-bottom:.35rem}
+#crypto .box{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 .8rem}
+#crypto .box:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+#crypto .box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;font-weight:500;padding:.75rem 0;outline:none}
+#crypto .box em{font-style:normal;color:var(--muted);font-size:.9rem;margin-left:.5rem}
+#crypto .out{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1.1rem}
+#crypto .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.35rem 0}
+#crypto .row span{color:var(--muted);font-size:.95rem}
+#crypto .row b{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#crypto .profit{margin-top:.6rem;padding:.9rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+#crypto .profit b{font-size:1.9rem}
+#crypto .profit .pct{display:block;text-align:right;font-size:.9rem;color:var(--muted)}
+#crypto .pos b,#crypto .pos .pct{color:var(--pos)}
+#crypto .neg b,#crypto .neg .pct{color:var(--neg)}
+#crypto .qty{margin:.9rem 0 0;font-size:.85rem;color:var(--muted)}
+
+/* ===== Калькулятор сеточного бота ===== */
+#grid h2{font-size:1rem;margin:0 0 .8rem;font-weight:700}
+#grid .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+#grid .grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#grid .field{display:block;min-width:0}
+#grid .field.full{grid-column:1/-1}
+#grid .field>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.3rem}
+#grid .box{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 .7rem}
+#grid .box:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+#grid .box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.05rem;font-weight:500;padding:.65rem 0;outline:none}
+#grid .box em{font-style:normal;color:var(--muted);font-size:.85rem;margin-left:.4rem}
+#grid .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#grid .seg label{flex:1;text-align:center;font-size:.9rem;padding:.6rem .3rem;cursor:pointer;background:var(--bg);color:var(--muted)}
+#grid .seg input{position:absolute;opacity:0;pointer-events:none}
+#grid .seg label:has(input:checked){background:var(--accent);color:#fff}
+#grid .hint{font-size:.8rem;color:var(--muted);margin:.35rem 0 0}
+#grid .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.35rem 0}
+#grid .row span{color:var(--muted);font-size:.92rem}
+#grid .row b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#grid .big b{font-size:1.25rem}
+#grid .neg b{color:var(--neg)}
+#grid .hl{margin:.3rem 0;padding:.55rem .8rem;border-radius:10px;background:var(--bg)}
+#grid .hl span{color:var(--ink);font-weight:500}
+#grid .hl b{font-size:1.6rem;color:var(--accent)}
+#grid .hl.neg b{color:var(--neg)}
+#grid .hl2 b{font-size:1.9rem;color:var(--pos)}
+#grid .warn{margin:.6rem 0 0;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--neg);color:var(--neg);font-size:.88rem}
+#grid .warn:empty{display:none}
+#grid svg{display:block;width:100%;height:auto}
+#grid .legend{display:flex;gap:1rem;font-size:.8rem;color:var(--muted);margin-top:.5rem;flex-wrap:wrap}
+#grid .legend i{display:inline-block;width:.8rem;height:3px;vertical-align:middle;margin-right:.3rem}
+#grid .note{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===================== КАЛЬКУЛЯТОР КРИПТЫ ===================== -->
+<section class="app" id="crypto">
+  <h1>Калькулятор крипты</h1>
+  <div class="card">
+    <label class="field"><span>Цена покупки монеты</span>
+      <div class="box"><input id="buy" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><em>USDT</em></div>
+    </label>
+    <label class="field"><span>Сумма вложения</span>
+      <div class="box"><input id="sum" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><em>USDT</em></div>
+    </label>
+    <label class="field"><span>Цена продажи монеты</span>
+      <div class="box"><input id="sell" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><em>USDT</em></div>
+    </label>
+    <label class="field" style="margin-bottom:0"><span>Комиссия Bybit за сделку (спот без VIP — 0,1%)</span>
+      <div class="box"><input id="fee" type="text" inputmode="decimal" autocomplete="off" value="0.1"><em>%</em></div>
+    </label>
+
+    <div class="out">
+      <div class="row"><span>Общая сумма после продажи</span><b id="total">0 USDT</b></div>
+      <div class="profit" id="profit">
+        <div class="row" style="padding:0"><span>Чистая прибыль</span><b id="net">0 USDT</b></div>
+        <span class="pct" id="pct">0%</span>
+      </div>
+      <div class="row"><span>Комиссия Bybit (покупка + продажа)</span><b id="fees">0 USDT</b></div>
+      <p class="qty" id="qty"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== КАЛЬКУЛЯТОР СЕТОЧНОГО БОТА ===================== -->
+<section class="app" id="grid" hidden>
+  <h1>Калькулятор сеточного бота</h1>
+
+  <div class="card">
+    <h2>Параметры сетки (спот)</h2>
+    <div class="grid">
+      <label class="field full"><span>Текущая цена монеты</span>
+        <div class="box"><input id="price" type="text" inputmode="decimal" autocomplete="off" value="100"><em>USDT</em></div></label>
+      <label class="field"><span>Нижняя цена</span>
+        <div class="box"><input id="lo" type="text" inputmode="decimal" autocomplete="off" value="80"><em>USDT</em></div></label>
+      <label class="field"><span>Верхняя цена</span>
+        <div class="box"><input id="hi" type="text" inputmode="decimal" autocomplete="off" value="120"><em>USDT</em></div></label>
+      <label class="field"><span>Число сеток (2–200)</span>
+        <div class="box"><input id="n" type="text" inputmode="numeric" autocomplete="off" value="20"></div></label>
+      <label class="field"><span>Вложение</span>
+        <div class="box"><input id="inv" type="text" inputmode="decimal" autocomplete="off" value="1000"><em>USDT</em></div></label>
+      <div class="field full"><span>Тип сетки</span>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="arith" checked><span>Арифметическая</span></label>
+          <label><input type="radio" name="mode" value="geo"><span>Геометрическая</span></label>
+        </div></div>
+      <label class="field"><span>Комиссия за сделку</span>
+        <div class="box"><input id="gcom" type="text" inputmode="decimal" autocomplete="off" value="0.1"><em>%</em></div></label>
+      <label class="field"><span>Количество прибыльных сделок с сетки</span>
+        <div class="box"><input id="trades" type="text" inputmode="numeric" autocomplete="off" value="5"></div></label>
+    </div>
+    <p class="hint">Стандартная комиссия Bybit на споте без VIP — 0,1% с каждой исполненной заявки. Если у вас ставка ниже, впишите свою.</p>
+  </div>
+
+  <div class="card">
+    <h2>Результат</h2>
+    <div class="row big"><span>Общая сумма в USDT</span><b id="gtotal">0 USDT</b></div>
+    <div class="row"><span>Сумма покупки в одной сетке</span><b id="cap">—</b></div>
+    <div class="row"><span>Комиссия за одну сетку (покупка + продажа)</span><b id="gfee">—</b></div>
+    <div class="row hl" id="gnetrow"><span>Чистая прибыль с одной сетки после комиссии</span><b id="gnet">—</b></div>
+    <div class="row hl hl2" id="tnetrow"><span>Чистая прибыль за введённое число сделок</span><b id="tnet">—</b></div>
+    <div class="row"><span>Шаг сетки</span><b id="step">—</b></div>
+    <div class="row"><span>Прибыль за сделку после комиссий</span><b id="per">—</b></div>
+    <div class="warn" id="warn"></div>
+  </div>
+
+  <div class="card">
+    <h2>Визуализация сетки</h2>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="background:var(--pos)"></i>покупка</span>
+      <span><i style="background:var(--neg)"></i>продажа</span>
+      <span><i style="background:var(--accent)"></i>текущая цена</span>
+    </div>
+  </div>
+
+  <p class="note">Расчёт приблизительный: вложение делится между сетками поровну, комиссия снимается и при покупке, и при продаже. Цены вводятся вручную. Лимиты Bybit: верхняя цена от 0,8 до 3 текущих цен, нижняя от 0,3 до 1,2 текущих цен.</p>
+</section>
+
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Калькуляторы">
+  <button role="tab" id="tab-crypto" data-tab="crypto" aria-selected="true" aria-controls="crypto">Крипта</button>
+  <button role="tab" id="tab-grid" data-tab="grid" aria-selected="false" aria-controls="grid">Сеточный бот</button>
+</nav>
+
+<script>
+/* ---------- Вкладки ---------- */
+(function(){
+  var tabs=document.querySelectorAll(".tabs button");
+  function show(name){
+    if(name!=="grid")name="crypto";
+    Array.prototype.forEach.call(tabs,function(b){b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false")});
+    document.getElementById("crypto").hidden=name!=="crypto";
+    document.getElementById("grid").hidden=name!=="grid";
+    try{localStorage.setItem("calc-tab",name)}catch(e){}
+    window.scrollTo(0,0);
+  }
+  Array.prototype.forEach.call(tabs,function(b){b.addEventListener("click",function(){show(b.dataset.tab)})});
+  var saved="crypto";try{saved=localStorage.getItem("calc-tab")||"crypto"}catch(e){}
+  show(saved);
+})();
+
+/* ---------- Калькулятор крипты ---------- */
+(function(){
+  var buy=document.getElementById("buy"), sum=document.getElementById("sum"), sell=document.getElementById("sell");
+  var total=document.getElementById("total"), net=document.getElementById("net"), pct=document.getElementById("pct");
+  var profit=document.getElementById("profit"), qty=document.getElementById("qty");
+  var feeEl=document.getElementById("fee"), feesEl=document.getElementById("fees");
+
+  function num(el){
+    var v=parseFloat(el.value.replace(/\s/g,"").replace(",","."));
+    return isFinite(v)?v:0;
+  }
+  function fmt(n,max){
+    return n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:max||2});
+  }
+  function calc(){
+    var b=num(buy), s=num(sum), p=num(sell), f=num(feeEl)/100;
+    if(b<=0||s<=0||p<=0||f<0||f>=1){
+      total.textContent="0 USDT"; net.textContent="0 USDT"; pct.textContent="0%";
+      profit.className="profit"; qty.textContent=""; feesEl.textContent="0 USDT"; return;
+    }
+    var coins=s/b*(1-f), t=coins*p*(1-f), n=t-s, r=n/s*100, fe=s*f+coins*p*f;
+    total.textContent=fmt(t)+" USDT";
+    feesEl.textContent=fmt(fe)+" USDT";
+    net.textContent=(n>0?"+":"")+fmt(n)+" USDT";
+    pct.textContent=(r>0?"+":"")+fmt(r)+"%";
+    profit.className="profit "+(n>0?"pos":n<0?"neg":"");
+    qty.textContent="Количество монет: "+coins.toLocaleString("ru-RU",{maximumFractionDigits:8});
+  }
+  [buy,sum,sell,feeEl].forEach(function(el){el.addEventListener("input",calc)});
+  calc();
+})();
+
+/* ---------- Калькулятор сеточного бота ---------- */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var ids=["price","lo","hi","n","inv","gcom","trades"];
+  function num(id){var v=parseFloat($(id).value.replace(/\s/g,"").replace(",","."));return isFinite(v)?v:0}
+  function nf(x,d){return x.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function fp(x){var a=Math.abs(x);return nf(x,a>=100?2:a>=1?4:6)}
+  function usdt(x){return nf(x,2)+" USDT"}
+  function sgn(x,s){return (x>0?"+":"")+s}
+
+  function draw(L,price){
+    var W=360,H=300,pl=78,pr=8,pt=12,pb=12;
+    var lo=L[0],hi=L[L.length-1];
+    var mn=Math.min(lo,price),mx=Math.max(hi,price),pad=(mx-mn)*0.05||1;
+    mn-=pad;mx+=pad;
+    function Y(p){return pt+(H-pt-pb)*(1-(p-mn)/(mx-mn))}
+    var n=L.length-1,sp=(H-pt-pb)*((hi-lo)/(mx-mn))/n;
+    var sw=Math.min(1.6,Math.max(.4,sp*.6));
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Уровни сетки">';
+    var every=Math.max(1,Math.ceil((n+1)/8));
+    for(var i=0;i<=n;i++){
+      var y=Y(L[i]).toFixed(1),c=L[i]<price?"var(--pos)":"var(--neg)";
+      s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" style="stroke:'+c+';stroke-width:'+sw+'"/>';
+      if(i%every===0||i===n){
+        s+='<text x="'+(pl-6)+'" y="'+(+y+3.5)+'" text-anchor="end" font-size="10" style="fill:var(--muted)">'+fp(L[i])+'</text>';
+      }
+    }
+    var py=Y(price).toFixed(1);
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+py+'" y2="'+py+'" stroke-dasharray="4 3" style="stroke:var(--accent);stroke-width:1.6"/>';
+    s+='<text x="'+(W-pr)+'" y="'+(py-4)+'" text-anchor="end" font-size="10" font-weight="700" style="fill:var(--accent)">'+fp(price)+'</text>';
+    $("chart").innerHTML=s+'</svg>';
+  }
+
+  function reset(msg){
+    $("gtotal").textContent="0 USDT";
+    ["cap","gfee","gnet","tnet","step","per"].forEach(function(k){$(k).textContent="—"});
+    $("warn").textContent=msg||"";$("chart").innerHTML="";
+  }
+
+  function calc(){
+    var price=num("price"),lo=num("lo"),hi=num("hi"),n=Math.round(num("n")),inv=num("inv"),
+        f=num("gcom")/100,
+        geo=document.querySelector('input[name="mode"]:checked').value==="geo";
+    if(price<=0||lo<=0||hi<=lo||inv<=0||f<0||f>=1) return reset("Заполните цену, диапазон, вложение и комиссию: верхняя цена должна быть больше нижней.");
+    if(n<2||n>200) return reset("Число сеток должно быть от 2 до 200.");
+
+    var L=[];
+    for(var i=0;i<=n;i++) L.push(geo?lo*Math.pow(hi/lo,i/n):lo+(hi-lo)*i/n);
+
+    var cap=inv/n,pass=0,fees=0,mnp=Infinity,mxp=-Infinity,bad=0,k=(1-f)*(1-f);
+    for(var j=0;j<n;j++){
+      var q=cap/L[j],net=q*(L[j+1]*k-L[j]),p=net/cap*100;
+      pass+=net;
+      fees+=cap*f+q*(1-f)*L[j+1]*f;
+      if(p<mnp)mnp=p; if(p>mxp)mxp=p; if(net<=0)bad++;
+    }
+
+    var tr=Math.max(0,Math.round(num("trades"))),tprofit=pass/n*tr;
+    $("gtotal").textContent=usdt(inv+tprofit);
+    $("cap").textContent=usdt(cap);
+    $("gfee").textContent=usdt(fees/n);
+    $("gnet").textContent=sgn(pass,usdt(pass/n));
+    $("gnetrow").className="row hl"+(pass<=0?" neg":"");
+    $("tnet").textContent=sgn(tprofit,usdt(tprofit));
+    $("tnetrow").className="row hl hl2"+(tprofit<=0?" neg":"");
+    $("step").textContent=geo?nf((Math.pow(hi/lo,1/n)-1)*100,3)+"%":fp((hi-lo)/n)+" USDT";
+    $("per").textContent=nf(mnp,3)+"%"+(Math.abs(mxp-mnp)>0.0005?" … "+nf(mxp,3)+"%":"");
+
+    var w=[];
+    if(bad>0) w.push("Сеток, которые не окупают комиссию: "+bad+". Уменьшите число сеток или расширьте диапазон.");
+    if(price<lo||price>hi) w.push("Текущая цена вне диапазона сетки.");
+    if(hi>price*3||hi<price*0.8||lo<price*0.3||lo>price*1.2) w.push("Диапазон выходит за лимиты Bybit относительно текущей цены.");
+    $("warn").textContent=w.join(" ");
+    draw(L,price);
+  }
+
+  ids.forEach(function(id){$(id).addEventListener("input",calc)});
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'),function(r){r.addEventListener("change",calc)});
+  calc();
+})();
+
+/* ---------- Офлайн-режим ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+</script>
+</body>
+</html>
